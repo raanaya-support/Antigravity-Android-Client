@@ -164,9 +164,9 @@ class MainActivity : AppCompatActivity() {
         private val LOCK_GRACE_OPTIONS_MS = longArrayOf(0L, 30_000L, 120_000L, 300_000L)
 
         private const val UPDATE_CHECK_URL =
-            "https://api.github.com/repos/raanaya-support/Antigravity-Android-Client/releases/latest"
+            "https://$START_HOST/app/latest.json"
         private const val RELEASES_PAGE_URL =
-            "https://github.com/raanaya-support/Antigravity-Android-Client/releases"
+            "https://$START_HOST/app/latest.json"
         private const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
         private const val UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000L
         private const val HTTP_CONNECT_TIMEOUT_MS = 5_000
@@ -2939,7 +2939,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ---------------------------------------------------------------------
-    // In-app update check (GitHub Releases, non-blocking)
+    // In-app update check (agy.anoo.one /app/latest.json, non-blocking)
     // ---------------------------------------------------------------------
 
     private fun maybeCheckForUpdatesOnLaunch() {
@@ -3019,8 +3019,9 @@ class MainActivity : AppCompatActivity() {
                 connectTimeout = HTTP_CONNECT_TIMEOUT_MS
                 readTimeout = HTTP_READ_TIMEOUT_MS
                 instanceFollowRedirects = true
-                setRequestProperty("Accept", "application/vnd.github+json")
+                setRequestProperty("Accept", "application/json")
                 setRequestProperty("User-Agent", "AntigravityAndroidClient/$appVersionName")
+                anooCookieHeader()?.let { setRequestProperty("Cookie", it) }
             }
             if (connection.responseCode !in 200..299) return null
             val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
@@ -3036,31 +3037,13 @@ class MainActivity : AppCompatActivity() {
                 builder.toString()
             }
             val json = JSONObject(body)
-            val tag = json.optString("tag_name").trim()
-            if (tag.isEmpty()) return null
-            val htmlUrl = json.optString("html_url").trim()
-            val pageUrl = if (isGitHubHttpsUrl(htmlUrl)) {
-                htmlUrl
-            } else {
-                "$RELEASES_PAGE_URL/tag/${Uri.encode(tag)}"
-            }
-            var apkUrl: String? = null
-            var shaUrl: String? = null
-            val assets = json.optJSONArray("assets")
-            if (assets != null) {
-                for (index in 0 until assets.length()) {
-                    val asset = assets.optJSONObject(index) ?: continue
-                    val name = asset.optString("name").lowercase(Locale.US)
-                    val assetUrl = asset.optString("browser_download_url").trim()
-                    if (!isGitHubHttpsUrl(assetUrl)) continue
-                    if (name.endsWith(".apk.sha256")) {
-                        shaUrl = assetUrl
-                    } else if (name.endsWith(".apk")) {
-                        apkUrl = assetUrl
-                    }
-                }
-            }
-            ReleaseInfo(tag, pageUrl, apkUrl, shaUrl)
+            val version = json.optString("version").trim()
+            if (version.isEmpty()) return null
+            val rawApk = json.optString("apk").trim()
+            val rawSha = json.optString("sha256").trim()
+            val apkUrl = rawApk.takeIf { isAnooHttpsUrl(it) }
+            val shaUrl = rawSha.takeIf { isAnooHttpsUrl(it) }
+            ReleaseInfo(version, RELEASES_PAGE_URL, apkUrl, shaUrl)
         } catch (_: Exception) {
             null
         } finally {
@@ -3153,7 +3136,7 @@ class MainActivity : AppCompatActivity() {
             toast(R.string.update_download_in_progress)
             return
         }
-        if (!isGitHubHttpsUrl(apkUrl) || !isGitHubHttpsUrl(shaUrl)) {
+        if (!isAnooHttpsUrl(apkUrl) || !isAnooHttpsUrl(shaUrl)) {
             toast(R.string.update_verify_failed)
             return
         }
@@ -3175,7 +3158,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun fetchRemoteText(rawUrl: String, maxChars: Int): String? {
-        if (!isGitHubHttpsUrl(rawUrl)) return null
+        if (!isAnooHttpsUrl(rawUrl)) return null
         var connection: HttpURLConnection? = null
         return try {
             connection = (URL(rawUrl).openConnection() as HttpURLConnection).apply {
@@ -3185,6 +3168,7 @@ class MainActivity : AppCompatActivity() {
                 instanceFollowRedirects = true
                 setRequestProperty("User-Agent", "AntigravityAndroidClient/$appVersionName")
                 setRequestProperty("Accept", "text/plain, application/octet-stream")
+                anooCookieHeader()?.let { setRequestProperty("Cookie", it) }
             }
             if (connection.responseCode !in 200..299) return null
             connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
@@ -3207,11 +3191,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun isGitHubHttpsUrl(raw: String?): Boolean {
+    private fun isAnooHttpsUrl(raw: String?): Boolean {
         val uri = runCatching { raw?.toUri() }.getOrNull() ?: return false
         return uri.scheme.equals("https", ignoreCase = true) &&
-            uri.host.equals("github.com", ignoreCase = true)
+            uri.host.equals(START_HOST, ignoreCase = true)
     }
+
+    private fun anooCookieHeader(): String? =
+        runCatching { CookieManager.getInstance().getCookie("https://$START_HOST")?.takeIf { it.isNotBlank() } }
+            .getOrNull()
 
     private fun enqueueUpdateDownload(
         update: UpdateOutcome.Available,
@@ -3234,6 +3222,7 @@ class MainActivity : AppCompatActivity() {
                 setMimeType("application/vnd.android.package-archive")
                 setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 setDestinationInExternalFilesDir(this@MainActivity, Environment.DIRECTORY_DOWNLOADS, target.name)
+                anooCookieHeader()?.let { addRequestHeader("Cookie", it) }
             }
             val id = dm.enqueue(request)
             pendingUpdateInstall = PendingUpdateInstall(update.tag, id, expectedSha256, target, update.url)

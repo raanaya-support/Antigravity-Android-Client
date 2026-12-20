@@ -92,8 +92,8 @@
     <string name="msg_diag_logs_cleared">Diagnostic logs cleared</string>
     <string name="settings_section_about">About &amp; updates</string>
     <string name="settings_check_updates_title">Check for updates</string>
-    <string name="settings_check_updates_summary">Uses GitHub releases for sideload updates</string>
-    <string name="settings_checking_updates">Checking GitHub releases…</string>
+    <string name="settings_check_updates_summary">Checks agy.anoo.one for app updates</string>
+    <string name="settings_checking_updates">Checking for updates…</string>
     <string name="settings_up_to_date">Up to date · %1$s</string>
     <string name="settings_update_available">Update available · %1$s — tap to view</string>
     <string name="settings_update_install_available">Update available · %1$s — tap to install</string>
@@ -166,8 +166,8 @@
     <string name="notice_dismiss">Dismiss</string>
     <string name="notice_dismiss_symbol">×</string>
     <string name="update_install_title">Install %1$s?</string>
-    <string name="update_install_message">Antigravity Shell will download the APK and its SHA-256 checksum from GitHub, verify both, and open the system installer.</string>
-    <string name="update_install_manual_message">Open the GitHub release page to download this update manually.</string>
+    <string name="update_install_message">Antigravity Shell will download the APK and its SHA-256 checksum from agy.anoo.one, verify both, and open the system installer.</string>
+    <string name="update_install_manual_message">Open the update manifest to download this update manually.</string>
     <string name="update_install_confirm">Download &amp; install</string>
     <string name="update_install_release_page">Release page</string>
     <string name="update_release_button">Open release page</string>
