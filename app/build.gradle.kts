@@ -7,7 +7,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "dev.antigravity.shell"
+        applicationId = "dev.antigravity.shell.anoo"
         minSdk = 26
         targetSdk = 37
         versionCode = 13

@@ -129,7 +129,7 @@ import java.util.concurrent.Executors
 class MainActivity : AppCompatActivity() {
 
     companion object {
-        private const val START_HOST = "antigravity.google.com"
+        private const val START_HOST = "agy.anoo.one"
         private const val START_URL = "https://$START_HOST/"
         private const val ACTION_RELOAD_FRESH = "dev.antigravity.shell.ACTION_RELOAD_FRESH"
         private const val ACTION_OPEN_SETTINGS = "dev.antigravity.shell.ACTION_OPEN_SETTINGS"
@@ -164,9 +164,9 @@ class MainActivity : AppCompatActivity() {
         private val LOCK_GRACE_OPTIONS_MS = longArrayOf(0L, 30_000L, 120_000L, 300_000L)
 
         private const val UPDATE_CHECK_URL =
-            "https://api.github.com/repos/alasir1/Antigravity-Android-Client/releases/latest"
+            "https://api.github.com/repos/raanaya-support/Antigravity-Android-Client/releases/latest"
         private const val RELEASES_PAGE_URL =
-            "https://github.com/alasir1/Antigravity-Android-Client/releases"
+            "https://github.com/raanaya-support/Antigravity-Android-Client/releases"
         private const val UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
         private const val UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000L
         private const val HTTP_CONNECT_TIMEOUT_MS = 5_000

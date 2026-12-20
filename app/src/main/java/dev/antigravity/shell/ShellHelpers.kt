@@ -19,6 +19,8 @@ internal object ShellHelpers {
 
     private val IN_APP_HOSTS = setOf(
         "antigravity.google.com",
+        "agy.anoo.one",
+        "anooone.cloudflareaccess.com",
         "accounts.google.com",
         "accounts.youtube.com",
         "gds.google.com",
