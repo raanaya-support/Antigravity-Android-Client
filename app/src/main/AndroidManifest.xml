@@ -70,7 +70,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
-                    android:host="antigravity.google.com"
+                    android:host="agy.anoo.one"
                     android:scheme="https" />
             </intent-filter>
 
